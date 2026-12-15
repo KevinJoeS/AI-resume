@@ -1,8 +1,19 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { enhanceText, optimizeResume } from "../api/resumeApi";
+import MatchResults from "./MatchResults";
+import RepeatableSection from "./RepeatableSection";
+
+const FORM_TABS = [
+  { id: "basics", label: "📄 Contact" },
+  { id: "experience", label: "💼 Work" },
+  { id: "projects", label: "🚀 Projects" },
+  { id: "skills", label: "🛠️ Skills & Edu" },
+  { id: "optimize", label: "⚡ AI Matcher" },
+];
 
 function ResumeForm({ resume, onChange, onSave }) {
   const [activeTab, setActiveTab] = useState("basics");
+  const activeTabIndex = FORM_TABS.findIndex(({ id }) => id === activeTab);
   
   // AI Polish modal state
   const [aiModal, setAiModal] = useState({
@@ -158,11 +169,15 @@ function ResumeForm({ resume, onChange, onSave }) {
       </div>
 
       <div className="wizard-tabs">
-        <button className={`tab-btn ${activeTab === "basics" ? "active" : ""}`} onClick={() => setActiveTab("basics")}>📄 Contact</button>
-        <button className={`tab-btn ${activeTab === "experience" ? "active" : ""}`} onClick={() => setActiveTab("experience")}>💼 Work</button>
-        <button className={`tab-btn ${activeTab === "projects" ? "active" : ""}`} onClick={() => setActiveTab("projects")}>🚀 Projects</button>
-        <button className={`tab-btn ${activeTab === "skills" ? "active" : ""}`} onClick={() => setActiveTab("skills")}>🛠️ Skills & Edu</button>
-        <button className={`tab-btn ${activeTab === "optimize" ? "active" : ""}`} onClick={() => setActiveTab("optimize")}>⚡ AI Matcher</button>
+        {FORM_TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            className={`tab-btn ${activeTab === id ? "active" : ""}`}
+            onClick={() => setActiveTab(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="form-body">
@@ -224,25 +239,16 @@ function ResumeForm({ resume, onChange, onSave }) {
         {/* EXPERIENCE TAB */}
         {activeTab === "experience" && (
           <div className="animate-fade-in">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-              <h3>Work Experience</h3>
-              <button className="btn btn-secondary" onClick={() => handleAddSection("experience", { company: "", role: "", startDate: "", endDate: "", current: false, description: "" })}>
-                + Add Experience
-              </button>
-            </div>
-            
-            <div className="timeline-list">
-              {(resume.experience || []).length === 0 ? (
-                <p style={{ color: "var(--text-secondary)", textAlign: "center", padding: "20px" }}>No experience records added. Add some below!</p>
-              ) : (
-                (resume.experience || []).map((exp, index) => (
-                  <div key={index} className="timeline-item">
-                    <div className="timeline-item-header">
-                      <h4 style={{ color: "var(--accent-light)" }}>Job Record #{index + 1}</h4>
-                      <button className="btn btn-danger" style={{ padding: "4px 8px", fontSize: "0.75rem" }} onClick={() => handleRemoveSection("experience", index)}>Delete</button>
-                    </div>
-
-                    <div className="fields-grid">
+            <RepeatableSection
+              title="Work Experience"
+              itemLabel="Job Record"
+              addLabel="Experience"
+              emptyMessage="No experience records added. Add some below!"
+              items={resume.experience || []}
+              onAdd={() => handleAddSection("experience", { company: "", role: "", startDate: "", endDate: "", current: false, description: "" })}
+              onRemove={(index) => handleRemoveSection("experience", index)}
+              renderItem={(exp, index) => (
+                <div className="fields-grid">
                       <div className="input-group">
                         <label className="input-label">Company Name</label>
                         <input type="text" value={exp.company || ""} onChange={(e) => handleNestedFieldChange("experience", index, "company", e.target.value)} placeholder="Google" />
@@ -273,36 +279,25 @@ function ResumeForm({ resume, onChange, onSave }) {
                         </div>
                         <textarea value={exp.description || ""} onChange={(e) => handleNestedFieldChange("experience", index, "description", e.target.value)} placeholder="Describe key achievements (use action verbs and quantify metrics if possible)..." />
                       </div>
-                    </div>
-                  </div>
-                ))
+                </div>
               )}
-            </div>
+            />
           </div>
         )}
 
         {/* PROJECTS TAB */}
         {activeTab === "projects" && (
           <div className="animate-fade-in">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-              <h3>Projects</h3>
-              <button className="btn btn-secondary" onClick={() => handleAddSection("projects", { name: "", technologies: "", link: "", description: "" })}>
-                + Add Project
-              </button>
-            </div>
-            
-            <div className="timeline-list">
-              {(resume.projects || []).length === 0 ? (
-                <p style={{ color: "var(--text-secondary)", textAlign: "center", padding: "20px" }}>No projects added. Showcase some of your work!</p>
-              ) : (
-                (resume.projects || []).map((proj, index) => (
-                  <div key={index} className="timeline-item">
-                    <div className="timeline-item-header">
-                      <h4 style={{ color: "var(--accent-light)" }}>Project #{index + 1}</h4>
-                      <button className="btn btn-danger" style={{ padding: "4px 8px", fontSize: "0.75rem" }} onClick={() => handleRemoveSection("projects", index)}>Delete</button>
-                    </div>
-
-                    <div className="fields-grid">
+            <RepeatableSection
+              title="Projects"
+              itemLabel="Project"
+              addLabel="Project"
+              emptyMessage="No projects added. Showcase some of your work!"
+              items={resume.projects || []}
+              onAdd={() => handleAddSection("projects", { name: "", technologies: "", link: "", description: "" })}
+              onRemove={(index) => handleRemoveSection("projects", index)}
+              renderItem={(proj, index) => (
+                <div className="fields-grid">
                       <div className="input-group">
                         <label className="input-label">Project Title</label>
                         <input type="text" value={proj.name || ""} onChange={(e) => handleNestedFieldChange("projects", index, "name", e.target.value)} placeholder="e.g. AI Resume Optimiser" />
@@ -325,11 +320,9 @@ function ResumeForm({ resume, onChange, onSave }) {
                         </div>
                         <textarea value={proj.description || ""} onChange={(e) => handleNestedFieldChange("projects", index, "description", e.target.value)} placeholder="Describe what you built, the core technical stack, and your key achievements..." />
                       </div>
-                    </div>
-                  </div>
-                ))
+                </div>
               )}
-            </div>
+            />
           </div>
         )}
 
@@ -359,25 +352,16 @@ function ResumeForm({ resume, onChange, onSave }) {
 
             <hr style={{ margin: "24px 0", borderColor: "var(--border-color)" }} />
 
-            <div style={{ display: "flex", justifySelf: "stretch", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-              <h3>Education</h3>
-              <button className="btn btn-secondary" onClick={() => handleAddSection("education", { school: "", degree: "", fieldOfStudy: "", startDate: "", endDate: "", description: "" })}>
-                + Add Education
-              </button>
-            </div>
-            
-            <div className="timeline-list">
-              {(resume.education || []).length === 0 ? (
-                <p style={{ color: "var(--text-secondary)", textAlign: "center", padding: "20px" }}>No education records added.</p>
-              ) : (
-                (resume.education || []).map((edu, index) => (
-                  <div key={index} className="timeline-item">
-                    <div className="timeline-item-header">
-                      <h4 style={{ color: "var(--accent-light)" }}>Degree / Program #{index + 1}</h4>
-                      <button className="btn btn-danger" style={{ padding: "4px 8px", fontSize: "0.75rem" }} onClick={() => handleRemoveSection("education", index)}>Delete</button>
-                    </div>
-
-                    <div className="fields-grid">
+            <RepeatableSection
+              title="Education"
+              itemLabel="Degree / Program"
+              addLabel="Education"
+              emptyMessage="No education records added."
+              items={resume.education || []}
+              onAdd={() => handleAddSection("education", { school: "", degree: "", fieldOfStudy: "", startDate: "", endDate: "", description: "" })}
+              onRemove={(index) => handleRemoveSection("education", index)}
+              renderItem={(edu, index) => (
+                <div className="fields-grid">
                       <div className="input-group">
                         <label className="input-label">Institution / School</label>
                         <input type="text" value={edu.school || ""} onChange={(e) => handleNestedFieldChange("education", index, "school", e.target.value)} placeholder="MIT" />
@@ -398,11 +382,9 @@ function ResumeForm({ resume, onChange, onSave }) {
                         <label className="input-label">Honors / Description</label>
                         <textarea value={edu.description || ""} onChange={(e) => handleNestedFieldChange("education", index, "description", e.target.value)} placeholder="Honors, Thesis details, relevant coursework..." />
                       </div>
-                    </div>
-                  </div>
-                ))
+                </div>
               )}
-            </div>
+            />
           </div>
         )}
 
@@ -434,79 +416,7 @@ function ResumeForm({ resume, onChange, onSave }) {
 
             {optimizerResult && (
               <div className="animate-fade-in">
-                <div className="optimizer-score-radial glass-panel">
-                  <div className="radial-circle" style={{
-                    borderRadius: "50%",
-                    background: `conic-gradient(var(--accent-color) ${optimizerResult.matchScore}%, var(--border-color) 0)`
-                  }}>
-                    <div style={{
-                      width: "68px",
-                      height: "68px",
-                      borderRadius: "50%",
-                      background: "var(--bg-secondary)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center"
-                    }}>
-                      <span className="radial-text">{optimizerResult.matchScore}%</span>
-                    </div>
-                  </div>
-                  <div>
-                    <h4 style={{ marginBottom: "4px" }}>Compatibility Rating</h4>
-                    <p style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
-                      {optimizerResult.matchScore >= 80 ? "🔥 Exceptional match score!" : 
-                       optimizerResult.matchScore >= 60 ? "📈 Solid alignment. Add key skills to boost." : 
-                       "⚠️ Significant gap detected. Tailor resume keywords."}
-                    </p>
-                  </div>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
-                  <div className="glass-panel" style={{ padding: "16px" }}>
-                    <h4 style={{ fontSize: "0.85rem", marginBottom: "10px", color: "var(--success-color)" }}>✅ Overlapping Skills</h4>
-                    {optimizerResult.matchingSkills?.length === 0 ? (
-                      <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontStyle: "italic" }}>No key overlapping skills found.</span>
-                    ) : (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                        {optimizerResult.matchingSkills?.map((s, i) => (
-                          <span key={i} style={{ background: "rgba(16,185,129,0.15)", color: "var(--success-color)", border: "1px solid rgba(16,185,129,0.2)", borderRadius: "4px", padding: "2px 6px", fontSize: "0.75rem" }}>
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="glass-panel" style={{ padding: "16px" }}>
-                    <h4 style={{ fontSize: "0.85rem", marginBottom: "10px", color: "var(--warning-color)" }}>🚨 Missing Target Terms</h4>
-                    {optimizerResult.missingKeywords?.length === 0 ? (
-                      <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontStyle: "italic" }}>No major missing keywords found.</span>
-                    ) : (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                        {optimizerResult.missingKeywords?.map((s, i) => (
-                          <span key={i} style={{ background: "rgba(245,158,11,0.15)", color: "var(--warning-color)", border: "1px solid rgba(245,158,11,0.2)", borderRadius: "4px", padding: "2px 6px", fontSize: "0.75rem" }}>
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <h4 style={{ marginBottom: "12px" }}>Optimization Recommendations</h4>
-                {optimizerResult.suggestions?.map((sug, i) => (
-                  <div key={i} className={`suggestion-card ${sug.type || "info"}`}>
-                    <span style={{ fontSize: "1.1rem" }}>
-                      {sug.type === "warning" ? "⚠️" : sug.type === "success" ? "✅" : "💡"}
-                    </span>
-                    <div>
-                      <strong style={{ fontSize: "0.8rem", textTransform: "uppercase", display: "block", marginBottom: "2px" }}>
-                        Section: {sug.field}
-                      </strong>
-                      <span>{sug.message}</span>
-                    </div>
-                  </div>
-                ))}
+                <MatchResults result={optimizerResult} />
               </div>
             )}
           </div>
@@ -517,11 +427,7 @@ function ResumeForm({ resume, onChange, onSave }) {
         <button 
           className="btn btn-secondary" 
           disabled={activeTab === "basics"}
-          onClick={() => {
-            const tabs = ["basics", "experience", "projects", "skills", "optimize"];
-            const prevIndex = tabs.indexOf(activeTab) - 1;
-            setActiveTab(tabs[prevIndex]);
-          }}
+          onClick={() => setActiveTab(FORM_TABS[activeTabIndex - 1].id)}
         >
           Previous Section
         </button>
@@ -529,11 +435,7 @@ function ResumeForm({ resume, onChange, onSave }) {
         <button 
           className="btn btn-primary" 
           disabled={activeTab === "optimize"}
-          onClick={() => {
-            const tabs = ["basics", "experience", "projects", "skills", "optimize"];
-            const nextIndex = tabs.indexOf(activeTab) + 1;
-            setActiveTab(tabs[nextIndex]);
-          }}
+          onClick={() => setActiveTab(FORM_TABS[activeTabIndex + 1].id)}
         >
           Next Section
         </button>

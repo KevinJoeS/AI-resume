@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -262,20 +262,6 @@ export default function Login() {
       </div>
 
       <style>{`
-        @keyframes blobFloat1 {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(30px, -20px) scale(1.05); }
-          66% { transform: translate(-20px, 10px) scale(0.95); }
-        }
-        @keyframes blobFloat2 {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(-25px, 20px) scale(1.08); }
-          66% { transform: translate(20px, -15px) scale(0.92); }
-        }
-        @keyframes blobFloat3 {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          50% { transform: translate(15px, 25px) scale(1.06); }
-        }
         @keyframes slideUp {
           from { opacity: 0; transform: translateY(20px); }
           to { opacity: 1; transform: translateY(0); }
@@ -303,39 +289,6 @@ const styles = {
     position: "relative",
     overflow: "hidden",
     fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
-  },
-  blob1: {
-    position: "absolute",
-    top: "-120px",
-    left: "-100px",
-    width: "500px",
-    height: "500px",
-    borderRadius: "50%",
-    background: "radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%)",
-    animation: "blobFloat1 8s ease-in-out infinite",
-    pointerEvents: "none",
-  },
-  blob2: {
-    position: "absolute",
-    bottom: "-80px",
-    right: "-80px",
-    width: "450px",
-    height: "450px",
-    borderRadius: "50%",
-    background: "radial-gradient(circle, rgba(168,85,247,0.22) 0%, transparent 70%)",
-    animation: "blobFloat2 10s ease-in-out infinite",
-    pointerEvents: "none",
-  },
-  blob3: {
-    position: "absolute",
-    top: "50%",
-    right: "30%",
-    width: "300px",
-    height: "300px",
-    borderRadius: "50%",
-    background: "radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%)",
-    animation: "blobFloat3 12s ease-in-out infinite",
-    pointerEvents: "none",
   },
   container: {
     display: "flex",

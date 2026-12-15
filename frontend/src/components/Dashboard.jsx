@@ -1,14 +1,17 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import IMatcherModal from "./IMatcherModal";
 
 function Dashboard({ resumes, onCreate, onSelect, onDelete, onDuplicate }) {
   const [showIMatcher, setShowIMatcher] = useState(false);
   const totalResumes = resumes.length;
   
-  // Find the last modified resume
-  const lastModified = resumes.length > 0 
-    ? [...resumes].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))[0]
-    : null;
+  const lastModified = resumes.reduce(
+    (latest, resume) =>
+      !latest || new Date(resume.updatedAt) > new Date(latest.updatedAt)
+        ? resume
+        : latest,
+    null,
+  );
 
   // AI Resume tips
   const tips = [

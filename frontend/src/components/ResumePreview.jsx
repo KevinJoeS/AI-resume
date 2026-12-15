@@ -1,5 +1,3 @@
-import React from "react";
-
 function ResumePreview({ resume, onChange }) {
   const settings = resume.settings || {
     template: "modern",

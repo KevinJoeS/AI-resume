@@ -56,6 +56,14 @@ const makeGuestResume = (resumeData) => ({
   updatedAt: new Date().toISOString(),
 });
 
+const getResumeCopyData = (resume) => {
+  const copy = { ...resume };
+  ["_id", "createdAt", "updatedAt", "userId"].forEach((field) => {
+    delete copy[field];
+  });
+  return copy;
+};
+
 function App() {
   const { user, isGuest, loading, isAuthenticated, logout } = useAuth();
 
@@ -176,8 +184,9 @@ function App() {
   };
 
   const handleDuplicateResume = async (resume) => {
+    const dupData = getResumeCopyData(resume);
+
     if (isGuest) {
-      const { _id, createdAt, updatedAt, userId, ...dupData } = resume;
       const newResume = makeGuestResume({
         ...dupData,
         name: `${resume.name || "Untitled"} (Copy)`,
@@ -190,7 +199,6 @@ function App() {
     }
 
     try {
-      const { _id, createdAt, updatedAt, userId, ...dupData } = resume;
       const newResume = await createResume({
         ...dupData,
         name: `${resume.name || "Untitled"} (Copy)`,

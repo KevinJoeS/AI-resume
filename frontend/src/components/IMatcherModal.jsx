@@ -1,5 +1,6 @@
-import React, { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import { matchUploadResume } from "../api/resumeApi";
+import MatchResults from "./MatchResults";
 
 function IMatcherModal({ onClose }) {
   const [file, setFile] = useState(null);
@@ -74,13 +75,6 @@ function IMatcherModal({ onClose }) {
     setStep(1);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
-
-  const scoreColor =
-    result?.matchScore >= 80
-      ? "var(--success-color)"
-      : result?.matchScore >= 60
-      ? "var(--warning-color)"
-      : "var(--danger-color)";
 
   const fileIcon = (name) => {
     const ext = getFileExt(name);
@@ -230,103 +224,12 @@ function IMatcherModal({ onClose }) {
 
           {step === 2 && result && (
             <div className="animate-fade-in">
-              {/* ── Score Radial ── */}
-              <div className="optimizer-score-radial glass-panel" style={{ marginBottom: "20px" }}>
-                <div
-                  className="radial-circle"
-                  style={{
-                    borderRadius: "50%",
-                    background: `conic-gradient(${scoreColor} ${result.matchScore}%, var(--border-color) 0)`,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "68px", height: "68px", borderRadius: "50%",
-                      background: "var(--bg-secondary)",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                    }}
-                  >
-                    <span className="radial-text">{result.matchScore}%</span>
-                  </div>
-                </div>
-                <div>
-                  <h4 style={{ marginBottom: "4px" }}>Compatibility Rating</h4>
-                  <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
-                    {result.matchScore >= 80
-                      ? "🔥 Exceptional match score! You're a top candidate."
-                      : result.matchScore >= 60
-                      ? "📈 Solid alignment. Add key skills to boost your score."
-                      : "⚠️ Significant gap detected. Tailor your resume keywords."}
-                  </p>
-                  {result.fallback && (
-                    <span style={{ fontSize: "0.72rem", color: "var(--text-muted)", fontStyle: "italic" }}>
-                      (Keyword-matching mode — add a Gemini API key for AI-powered analysis)
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* ── File badge ── */}
-              {file && (
-                <div style={{ marginBottom: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ fontSize: "1.1rem" }}>{fileIcon(file.name)}</span>
-                  <span style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
-                    Analyzed: <strong>{file.name}</strong>
-                  </span>
-                </div>
-              )}
-
-              {/* ── Skills Grid ── */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "20px" }}>
-                <div className="glass-panel" style={{ padding: "16px" }}>
-                  <h4 style={{ fontSize: "0.85rem", marginBottom: "10px", color: "var(--success-color)" }}>
-                    ✅ Overlapping Skills
-                  </h4>
-                  {result.matchingSkills?.length === 0 ? (
-                    <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontStyle: "italic" }}>
-                      No key overlapping skills found.
-                    </span>
-                  ) : (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                      {result.matchingSkills?.map((s, i) => (
-                        <span key={i} className="imatcher-chip imatcher-chip-match">{s}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="glass-panel" style={{ padding: "16px" }}>
-                  <h4 style={{ fontSize: "0.85rem", marginBottom: "10px", color: "var(--warning-color)" }}>
-                    🚨 Missing Keywords
-                  </h4>
-                  {result.missingKeywords?.length === 0 ? (
-                    <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", fontStyle: "italic" }}>
-                      No major missing keywords!
-                    </span>
-                  ) : (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                      {result.missingKeywords?.map((s, i) => (
-                        <span key={i} className="imatcher-chip imatcher-chip-missing">{s}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* ── Suggestions ── */}
-              <h4 style={{ marginBottom: "12px" }}>Optimization Recommendations</h4>
-              {result.suggestions?.map((sug, i) => (
-                <div key={i} className={`suggestion-card ${sug.type || "info"}`}>
-                  <span style={{ fontSize: "1.1rem" }}>
-                    {sug.type === "warning" ? "⚠️" : sug.type === "success" ? "✅" : "💡"}
-                  </span>
-                  <div>
-                    <strong style={{ fontSize: "0.8rem", textTransform: "uppercase", display: "block", marginBottom: "2px" }}>
-                      Section: {sug.field}
-                    </strong>
-                    <span>{sug.message}</span>
-                  </div>
-                </div>
-              ))}
+              <MatchResults
+                result={result}
+                source="upload"
+                fileName={file?.name}
+                fileIcon={file ? fileIcon(file.name) : null}
+              />
 
               {/* ── Re-run / Close ── */}
               <div style={{ display: "flex", gap: "12px", marginTop: "24px" }}>

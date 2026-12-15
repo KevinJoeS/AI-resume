@@ -373,6 +373,113 @@
   margin-bottom: 24px;
 }
 
+.match-results-score-inner {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--bg-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.match-results-score-message {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.match-results-score-message.upload {
+  font-size: 0.82rem;
+}
+
+.match-results-fallback {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.match-results-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.match-results-file-icon {
+  font-size: 1.1rem;
+}
+
+.match-results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.match-results-card {
+  padding: 16px;
+}
+
+.match-results-heading {
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+
+.match-results-heading.match {
+  color: var(--success-color);
+}
+
+.match-results-heading.missing {
+  color: var(--warning-color);
+}
+
+.match-results-empty {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.match-results-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.match-results-chip {
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 0.75rem;
+}
+
+.match-results-chip.match {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success-color);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.match-results-chip.missing {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning-color);
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.match-results-recommendations-title {
+  margin-bottom: 12px;
+}
+
+.match-results-suggestion-icon {
+  font-size: 1.1rem;
+}
+
+.match-results-suggestion-section {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 2px;
+}
+
 .radial-circle {
   width: 80px;
   height: 80px;
@@ -706,21 +813,6 @@
   border-bottom: 1px dashed #38bdf8;
   padding-bottom: 4px;
   margin-bottom: 8px;
-}
-
-.tech-tag-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  padding: 2px 6px;
-  border-radius: 4px;
-  margin-right: 6px;
-  margin-bottom: 4px;
-}
-
-.text-blue-600 {
-  color: #2563eb !important;
 }
 
 /* Responsiveness overrides */
